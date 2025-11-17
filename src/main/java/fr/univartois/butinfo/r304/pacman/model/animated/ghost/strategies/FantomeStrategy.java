@@ -1,4 +1,6 @@
-package fr.univartois.butinfo.r304.pacman.model.animated;
+package fr.univartois.butinfo.r304.pacman.model.animated.ghost.strategies;
+
+import fr.univartois.butinfo.r304.pacman.model.animated.ghost.Fantomes;
 
 public interface FantomeStrategy {
     /**

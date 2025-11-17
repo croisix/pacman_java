@@ -1,24 +1,26 @@
-# *Pac-Man* en JavaFX
+# _Pac-Man_ en JavaFX
+
 ## Membres du groupe
 
 ### Chef de groupe :
 
 - Tom BILLET
 
-### Membres : 
+### Membres :
+
 - Wissem Nacer
 - Tom FIRMIN
 - Enzo Fantasia
 
 ## Description
 
-Ce projet fournit une implémentation de base du jeu *Pac-Man* en *JavaFX*.
+Ce projet fournit une implémentation de base du jeu _Pac-Man_ en _JavaFX_.
 Pour pouvoir développer votre propre implémentation de ce projet, vous devez
 en créer une **divergence** en cliquant sur le bouton `Fork` en haut à droite
 de cette page.
 
 Lorsque ce sera fait, vous pourrez inviter les membres de votre groupe en tant
-que *Developer* pour vous permettre de travailler ensemble sur ce projet.
+que _Developer_ pour vous permettre de travailler ensemble sur ce projet.
 
 ## Consignes
 
@@ -26,10 +28,10 @@ Vous pouvez retrouver ci-dessous les liens vers les sujets de TP vous guidant
 dans le développement de votre projet :
 
 - [Lancement du projet](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP03)
-- [Des patrons de conception dans *Pac-Man* (1)](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP04)
-- [Des patrons de conception dans *Pac-Man* (2)](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP05)
-- [Des patrons de conception dans *Pac-Man* (3)](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP06)
-- [Bonnes pratiques de la POO dans le projet *Pac-Man*](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP07)
+- [Des patrons de conception dans _Pac-Man_ (1)](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP04)
+- [Des patrons de conception dans _Pac-Man_ (2)](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP05)
+- [Des patrons de conception dans _Pac-Man_ (3)](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP06)
+- [Bonnes pratiques de la POO dans le projet _Pac-Man_](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP07)
 
 ## Diagramme de classes
 
@@ -331,54 +333,53 @@ PacmanController o-- "1" PacmanGame
 
 ### Jalon n°1 - TP n°3
 
-| Fonctionnalité                             | Terminée ? | Auteur(s)                                     |
-| ------------------------------------------ | ---------- | --------------------------------------------- |
-| Gestion des collisions spécifiques         |      X     | Tom BILLET                                    |
-| Représentation des pac-gommes              |      X     | Tom BILLET                                    |
-| Représentation de Pac-Man                  |      X     | Enzo Fantasia                                 |
-| Intégration de Pac-Man dans la partie      |      X     | Enzo Fantasia                                 |
-| Représentation des fantômes                |      X     | Wissem Nacer                                  |
-| Intégration des fantômes dans la partie    |      X     | Wissem Nacer                                  |
-| Création de la carte du jeu                |      X     | Tom Firmin                                    |
-| Ajout des pac-gommes sur la carte          |      X     | Tom Firmin                                    |
+| Fonctionnalité                          | Terminée ? | Auteur(s)     |
+| --------------------------------------- | ---------- | ------------- |
+| Gestion des collisions spécifiques      | X          | Tom BILLET    |
+| Représentation des pac-gommes           | X          | Tom BILLET    |
+| Représentation de Pac-Man               | X          | Enzo FANTASIA |
+| Intégration de Pac-Man dans la partie   | X          | Enzo FANTASIA |
+| Représentation des fantômes             | X          | Wissem Nacer  |
+| Intégration des fantômes dans la partie | X          | Wissem Nacer  |
+| Création de la carte du jeu             | X          | Tom Firmin    |
+| Ajout des pac-gommes sur la carte       | X          | Tom Firmin    |
 
 ### Jalon n°2 - TP n°4
 
-| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
-| ------------------------------------------ | ---------------------- | ---------- | --------------------------------------------- |
-| Variantes de génération de labyrinthe      | Strategy  ?            |            |  Tom BILLET                                             |
-| Complétion d'un labyrinthe existant        | Decorator              |            |  Tom BILLET                                            |
-| Variantes de déplacement pour les fantômes | Strategy               |            |  Enzo Fantasia                                           |
+| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)     |
+| ------------------------------------------ | ---------------------- | ---------- | ------------- |
+| Variantes de génération de labyrinthe      | Strategy               | X          | Tom BILLET    |
+| Complétion d'un labyrinthe existant        | Decorator              | X          | Tom BILLET    |
+| Variantes de déplacement pour les fantômes | Strategy               | X          | Enzo FANTASIA |
 
 ### Jalon n°3 - TP n°5
 
-| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
-| ------------------------------------------ | ---------------------- | ---------- | --------------------------------------------- |
-| Pac-Man vulnérable                         |                        |            |                                               |
-| Pac-Man invulnérable                       |                        |            |                                               |
-| Fantômes vulnérables                       |                        |            |                                               |
-| Fantômes fuyants                           |                        |            |                                               |
-| Fantômes presque invulnérables             |                        |            |                                               |
-| Fantômes invulnérables                     |                        |            |                                               |
-| Réutilisation des fantômes existants       |                        |            |                                               |
-| Ajout des méga-gommes                      |                        |            |                                               |
+| Fonctionnalité                       | Patron de Conception ? | Terminée ? | Auteur(s)                    |
+| ------------------------------------ |------------------------|------------|------------------------------|
+| Pac-Man vulnérable                   | Decorator/State        | X          | Wissem NACER / Enzo FANTASIA |
+| Pac-Man invulnérable                 | Decorator/State        | X          | Wissem NACER / Enzo FANTASIA |
+| Fantômes vulnérables                 | State                  | X          | Tom FIRMIN & Tom BILLET      |
+| Fantômes fuyants                     | State                  | X          | Tom FIRMIN & Tom BILLET      |
+| Fantômes presque invulnérables       | State                  | X          | Tom FIRMIN & Tom BILLET      |
+| Fantômes invulnérables               | State                  | X          | Tom FIRMIN & Tom BILLET      |
+| Réutilisation des fantômes existants |                        | X          | Tom FIRMIN & Tom BILLET      |
+| Ajout des méga-gommes                | Aucun                  | X          | Enzo FANTASIA & Tom FIRMIN   |
 
 ### Jalon n°4 - TP n°6
 
-| Fonctionnalité                                       | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
-| ---------------------------------------------------- | ---------------------- | ---------- | --------------------------------------------- |
-| Définition d'un seul `SpriteStore`                   |                        |            |                                               |
-| Définition d'une seule instance quand c'est possible |                        |            |                                               |
-| Ajout des bonus (préciser lesquels)                  |                        |            |                                               |
-| Ajout des bonus multiples                            |                        |            |                                               |
-| Gestion des différents niveaux                       |                        |            |                                               |
-
+| Fonctionnalité                                       | Patron de Conception ? | Terminée ? | Auteur(s) |
+| ---------------------------------------------------- | ---------------------- | ---------- | --------- |
+| Définition d'un seul `SpriteStore`                   |                        |            |           |
+| Définition d'une seule instance quand c'est possible |                        |            |           |
+| Ajout des bonus (préciser lesquels)                  |                        |            |           |
+| Ajout des bonus multiples                            |                        |            |           |
+| Gestion des différents niveaux                       |                        |            |           |
 
 ### Jalon n°5 - TP n°7
 
-| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
-| ------------------------------------------ | ---------------------- | ---------- | --------------------------------------------- |
-| Correction des avertissements              |                        |            |                                               |
-| Correction des défauts sur *SonarQube*     |                        |            |                                               |
-| Rangement des classes en paquetages        |                        |            |                                               |
-| Modularisation du projet                   |                        |            |                                               |
+| Fonctionnalité                         | Patron de Conception ? | Terminée ? | Auteur(s) |
+| -------------------------------------- | ---------------------- | ---------- | --------- |
+| Correction des avertissements          |                        |            |           |
+| Correction des défauts sur _SonarQube_ |                        |            |           |
+| Rangement des classes en paquetages    |                        |            |           |
+| Modularisation du projet               |                        |            |           |

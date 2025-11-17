@@ -1,6 +1,8 @@
-package fr.univartois.butinfo.r304.pacman.model.animated;
+package fr.univartois.butinfo.r304.pacman.model.animated.ghost.strategies;
 
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
+import fr.univartois.butinfo.r304.pacman.model.animated.Pacman;
+import fr.univartois.butinfo.r304.pacman.model.animated.ghost.Fantomes;
 
 public class PinkyInkyStrategy implements FantomeStrategy {
     
@@ -9,7 +11,7 @@ public class PinkyInkyStrategy implements FantomeStrategy {
 
     @Override
     public void move(Fantomes fantome, long delta) {
-        Pacman player = fantome.game.getPlayer();
+        Pacman player = fantome.getGame().getPlayer();
         int playerX = player.getX();
         int playerY = player.getY();
         int pacmanX = playerX;

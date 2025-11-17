@@ -21,16 +21,14 @@ import java.util.Random;
 import java.util.ArrayList;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import fr.univartois.butinfo.r304.pacman.model.animated.AbstractAnimated;
-import fr.univartois.butinfo.r304.pacman.model.animated.BlinkyStrategy;
-import fr.univartois.butinfo.r304.pacman.model.animated.ClydeStrategy;
-import fr.univartois.butinfo.r304.pacman.model.animated.FantomeStrategy;
-import fr.univartois.butinfo.r304.pacman.model.animated.Fantomes;
+import fr.univartois.butinfo.r304.pacman.model.animated.*;
+import fr.univartois.butinfo.r304.pacman.model.animated.ghost.GhostState.VulnerableState;
+import fr.univartois.butinfo.r304.pacman.model.animated.ghost.strategies.*;
+import fr.univartois.butinfo.r304.pacman.model.animated.ghost.Fantomes;
+import fr.univartois.butinfo.r304.pacman.model.animated.gums.MegaGum;
+import fr.univartois.butinfo.r304.pacman.model.animated.gums.PacGum;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
-import fr.univartois.butinfo.r304.pacman.model.animated.PacGum;
-import fr.univartois.butinfo.r304.pacman.model.animated.Pacman;
-import fr.univartois.butinfo.r304.pacman.model.animated.PinkyInkyStrategy;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
 import fr.univartois.butinfo.r304.pacman.model.map.GeneratorMapInterface;
@@ -225,7 +223,7 @@ public final class PacmanGame {
         pointDeVie.set(3);
         IntegerProperty score = new SimpleIntegerProperty();
         score.set(0);
-        player = new Pacman(this, 0, 0, pacmanSprite, pointDeVie, score);
+        player = new PacmanDecorator(new Pacman(this, 0, 0, pacmanSprite, pointDeVie, score));
         animatedObjects.add(player);
         spawnAnimated(player);
 
@@ -262,20 +260,34 @@ public final class PacmanGame {
 
         //création du sprite pour le pacgum
         Sprite pacgum = spriteStore.getSprite("pacgum");
+        Sprite megagum = spriteStore.getSprite("megagum");
 
         // ajout des PACGUM
         List<Cell> emptyCells = gameMap.getEmptyCells();
         nbGums = emptyCells.size(); // mise à jour du compteur de pacgum
 
         for (Cell cell : emptyCells) { // Crée un pac-gum pour chaque cellule vide et le positionne
-            IAnimated gum = new PacGum(this, cell.getColumn(),cell.getRow(),pacgum);
+            int n = RANDOM.nextInt(1,101);
+            if(n >= 99){
+                IAnimated gum = new MegaGum(this, cell.getColumn(),cell.getRow(),megagum);
 
-            // Positionne le pacgum dans la cellule correspondante
-            gum.setX(cell.getColumn() * spriteStore.getSpriteSize());
-            gum.setY(cell.getRow() * spriteStore.getSpriteSize());
+                // Positionne le pacgum dans la cellule correspondante
+                gum.setX(cell.getColumn() * spriteStore.getSpriteSize());
+                gum.setY(cell.getRow() * spriteStore.getSpriteSize());
 
-            // Ajoute le pacgum dans le jeu
-            addAnimated(gum);
+                // Ajoute le pacgum dans le jeu
+                addAnimated(gum);
+            }
+            else{
+                IAnimated gum = new PacGum(this, cell.getColumn(),cell.getRow(),pacgum);
+
+                // Positionne le pacgum dans la cellule correspondante
+                gum.setX(cell.getColumn() * spriteStore.getSpriteSize());
+                gum.setY(cell.getRow() * spriteStore.getSpriteSize());
+
+                // Ajoute le pacgum dans le jeu
+                addAnimated(gum);
+            }
         }
     }
 
@@ -434,8 +446,23 @@ public final class PacmanGame {
      * @param gum La pac-gomme qui a été mangée.
      */
     public void pacGumEaten(IAnimated gum) {
+        removeAnimated(gum);
+    }
+
+    /**
+     * Indique que le joueur a mangé une méga-gomme.
+     *
+     * @param gum La méga-gomme qui a été mangée.
+     */
+    public void megaGumEaten(IAnimated gum) {
         nbGums--;
         removeAnimated(gum);
+
+        for (IAnimated animated : animatedObjects) {
+            if (animated instanceof Fantomes) {
+                ((Fantomes) animated).setState(new VulnerableState());
+            }
+        }
 
         if (nbGums <= 0) {
             gameOver("YOU WIN!");
