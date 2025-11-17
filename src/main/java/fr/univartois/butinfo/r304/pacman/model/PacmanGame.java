@@ -25,6 +25,7 @@ import fr.univartois.butinfo.r304.pacman.model.animated.*;
 import fr.univartois.butinfo.r304.pacman.model.animated.ghost.GhostState.VulnerableState;
 import fr.univartois.butinfo.r304.pacman.model.animated.ghost.strategies.*;
 import fr.univartois.butinfo.r304.pacman.model.animated.ghost.Fantomes;
+import fr.univartois.butinfo.r304.pacman.model.animated.ghost.GhostStateDecorator;
 import fr.univartois.butinfo.r304.pacman.model.animated.gums.MegaGum;
 import fr.univartois.butinfo.r304.pacman.model.animated.gums.PacGum;
 import javafx.beans.property.IntegerProperty;
@@ -460,13 +461,20 @@ public final class PacmanGame {
 
         for (IAnimated animated : animatedObjects) {
             if (animated instanceof Fantomes) {
-                ((Fantomes) animated).setState(new VulnerableState());
+                ((GhostStateDecorator) animated).setState(new VulnerableState());
             }
         }
 
         if (nbGums <= 0) {
             gameOver("YOU WIN!");
         }
+    }
+
+    /*
+     * 
+     */
+    public void ghostEaten(IAnimated ghost) {
+
     }
 
     /**
