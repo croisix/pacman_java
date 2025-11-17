@@ -25,7 +25,6 @@ public class Fantomes extends AbstractAnimated {
         this.couleur = couleur;
         this.strategy = strategy;
         this.couleurOriginale = couleur;
-        this.state = new InvulnerableState();
     }
 
     @Override
@@ -65,10 +64,6 @@ public class Fantomes extends AbstractAnimated {
 
     public void collideWithPacman() {
         state.collideWithPacman(this, getGame());
-    }
-
-    public void setState(GhostStateInterface newState) {
-        this.state = newState;
     }
 
     public FantomeStrategy getStrategy() { return strategy; }
