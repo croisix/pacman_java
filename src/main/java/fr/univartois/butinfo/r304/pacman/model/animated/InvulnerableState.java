@@ -4,11 +4,8 @@ public class InvulnerableState implements PacmanStateInterface {
     
     private long remainingTime;
     private final PacmanDecorator pacman;
-    
-    public InvulnerableState(PacmanDecorator pacman) {
-        this(pacman, 1000);
-    }
-    
+
+
     public InvulnerableState(PacmanDecorator pacman, long durationMs) {
         this.pacman = pacman;
         this.remainingTime = durationMs;

@@ -9,8 +9,8 @@ import fr.univartois.butinfo.r304.pacman.model.animated.ghost.Fantomes;
  */
 public class FleeingState implements GhostStateInterface{
     private long startTime;
-    private static final long MAX_DURATION = 5000; // 5 secondes max pour rentrer à la base
-    private static final int SPEED_MULTIPLIER = 3; // Le fantôme va 3x plus vite
+    private static final long MAX_DURATION = 5000;
+    private static final int SPEED_MULTIPLIER = 3;
 
     public FleeingState() {
         this.startTime = System.currentTimeMillis();
@@ -23,14 +23,30 @@ public class FleeingState implements GhostStateInterface{
             return;
         }
 
-        ghost.getStrategy().move(ghost, delta * SPEED_MULTIPLIER);
+        int originalX = ghost.getOriginalX();
+        int originalY = ghost.getOriginalY();
+        int ghostX = ghost.getX();
+        int ghostY = ghost.getY();
 
-        double distance = Math.sqrt(Math.pow(ghost.getX() - ghost.getOriginalX(), 2)
-                + Math.pow(ghost.getY() - ghost.getOriginalY(), 2));
+        int dx = originalX - ghostX;
+        int dy = originalY - ghostY;
+
+        double SPEED = PacmanGame.DEFAULT_SPEED * 0.7 * SPEED_MULTIPLIER;
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+            ghost.setHorizontalSpeed(dx > 0 ? SPEED : -SPEED);
+            ghost.setVerticalSpeed(0);
+        } else {
+            ghost.setVerticalSpeed(dy > 0 ? SPEED : -SPEED);
+            ghost.setHorizontalSpeed(0);
+        }
+
+        double distance = Math.sqrt(Math.pow(ghostX - originalX, 2)
+                + Math.pow(ghostY - originalY, 2));
 
         if (distance < 10) {
-            ghost.setX(ghost.getOriginalX());
-            ghost.setY(ghost.getOriginalY());
+            ghost.setX(originalX);
+            ghost.setY(originalY);
             ghost.setState(new InvulnerableState());
         }
     }
