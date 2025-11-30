@@ -1,4 +1,4 @@
-package fr.univartois.butinfo.r304.pacman.model.animated;
+package fr.univartois.butinfo.r304.pacman.model.animated.pacman;
 
 
 public interface IPacman {

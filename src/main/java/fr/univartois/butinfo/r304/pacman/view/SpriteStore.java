@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 
 import javafx.collections.FXCollections;
+import javafx.css.SimpleStyleableStringProperty;
 import javafx.scene.image.Image;
 
 /**
@@ -42,6 +43,24 @@ public final class SpriteStore implements ISpriteStore {
      * déjà chargées.
      */
     private final Map<String, Sprite> spriteCache = new HashMap<>();
+    /**
+     * Unique instance de SpriteStore
+     */
+    private static SpriteStore instance; 
+
+    /**
+    * Constructeur privé (singloton)
+    */
+    private SpriteStore() {};
+
+    public static synchronized SpriteStore getInstance() {
+        if (instance == null) {
+            synchronized(SpriteStore.class) {
+                instance = new SpriteStore();
+            }
+        }
+        return instance;
+    }
 
     /*
      * (non-Javadoc)

@@ -20,6 +20,10 @@ import java.io.IOException;
 
 import fr.univartois.butinfo.r304.pacman.controller.PacmanController;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
+import fr.univartois.butinfo.r304.pacman.model.levels.EasyLevelFactory;
+import fr.univartois.butinfo.r304.pacman.model.levels.HardLevelFactory;
+import fr.univartois.butinfo.r304.pacman.model.levels.LevelFactoryGenerator;
+import fr.univartois.butinfo.r304.pacman.model.levels.MediumLevelFactory;
 import fr.univartois.butinfo.r304.pacman.model.map.GeneratorWallMap;
 import fr.univartois.butinfo.r304.pacman.model.map.GeneratorWallMapDecorator;
 import fr.univartois.butinfo.r304.pacman.model.map.GeneratorMapInterface;
@@ -68,12 +72,16 @@ public final class PacmanApplication extends Application {
         controller.setStage(stage);
 
         // On crée ensuite le jeu, que l'on lie au contrôleur.
-        PacmanGame game = new PacmanGame(GAME_WIDTH, GAME_HEIGHT, new SpriteStore(), NB_GHOSTS);
+        PacmanGame game = PacmanGame.initialize(GAME_WIDTH, GAME_HEIGHT, SpriteStore.getInstance(), NB_GHOSTS);
         controller.setGame(game);
         game.setController(controller);
-        GeneratorMapInterface generator = new GeneratorWallMap();
-        generator = new GeneratorWallMapDecorator(generator); // decorator 
-        game.setGeneratorMap(generator);
+
+        LevelFactoryGenerator levelFactory = new MediumLevelFactory();
+        game.setLevelFactory(levelFactory);
+
+//        GeneratorMapInterface generator = new GeneratorWallMap();
+//        generator = new GeneratorWallMapDecorator(generator); // decorator
+//        game.setGeneratorMap(generator);
         game.prepare();
 
         // On peut maintenant afficher la scène et la fenêtre.

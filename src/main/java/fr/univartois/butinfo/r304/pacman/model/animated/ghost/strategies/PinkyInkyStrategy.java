@@ -1,7 +1,7 @@
 package fr.univartois.butinfo.r304.pacman.model.animated.ghost.strategies;
 
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
-import fr.univartois.butinfo.r304.pacman.model.animated.Pacman;
+import fr.univartois.butinfo.r304.pacman.model.animated.pacman.Pacman;
 import fr.univartois.butinfo.r304.pacman.model.animated.ghost.Fantomes;
 
 public class PinkyInkyStrategy implements FantomeStrategy {

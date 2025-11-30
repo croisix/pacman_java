@@ -1,6 +1,7 @@
-package fr.univartois.butinfo.r304.pacman.model.animated;
+package fr.univartois.butinfo.r304.pacman.model.animated.pacman;
 
 import fr.univartois.butinfo.r304.pacman.model.IAnimated;
+import fr.univartois.butinfo.r304.pacman.model.animated.gums.MegaGum;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 
@@ -35,9 +36,20 @@ public class PacmanDecorator extends Pacman {
         setSprite(vulnerableSprite);
     }
 
+
     @Override
-    public void onCollisionWithGhost(IAnimated other) {
+    public void takeDamage() {
         currentState.onDamage();
+    }
+
+    @Override
+    public void onCollisionWithPacGum(IAnimated other) {
+        super.onCollisionWithPacGum(other);
+
+        if (other instanceof MegaGum) {
+            this.setState(new SuperState(this));
+            game.megaGumEaten((MegaGum) other);
+        }
     }
     
     @Override

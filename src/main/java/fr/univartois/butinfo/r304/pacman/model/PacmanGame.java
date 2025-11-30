@@ -18,15 +18,20 @@ package fr.univartois.butinfo.r304.pacman.model;
 
 import java.util.List;
 import java.util.Random;
-import java.util.ArrayList;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import fr.univartois.butinfo.r304.pacman.model.animated.*;
+import fr.univartois.butinfo.r304.pacman.model.animated.bonus.Apple;
+import fr.univartois.butinfo.r304.pacman.model.animated.bonus.BonusGeneratorInterface;
+import fr.univartois.butinfo.r304.pacman.model.animated.bonus.Cherry;
+import fr.univartois.butinfo.r304.pacman.model.animated.bonus.Orange;
 import fr.univartois.butinfo.r304.pacman.model.animated.ghost.GhostState.VulnerableState;
 import fr.univartois.butinfo.r304.pacman.model.animated.ghost.strategies.*;
 import fr.univartois.butinfo.r304.pacman.model.animated.ghost.Fantomes;
 import fr.univartois.butinfo.r304.pacman.model.animated.gums.MegaGum;
 import fr.univartois.butinfo.r304.pacman.model.animated.gums.PacGum;
+import fr.univartois.butinfo.r304.pacman.model.animated.pacman.Pacman;
+import fr.univartois.butinfo.r304.pacman.model.animated.pacman.PacmanDecorator;
+import fr.univartois.butinfo.r304.pacman.model.levels.LevelFactoryGenerator;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
@@ -35,8 +40,6 @@ import fr.univartois.butinfo.r304.pacman.model.map.GeneratorMapInterface;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.animation.AnimationTimer;
-import javafx.beans.binding.Bindings;
-import javafx.scene.image.Image;
 
 /**
  * La classe {@link PacmanGame} gère une partie du jeu Pac-Man.
@@ -48,6 +51,11 @@ import javafx.scene.image.Image;
 public final class PacmanGame {
 
     /**
+     * L'unique instance de pacmangame
+     */
+    private static PacmanGame instance;
+
+    /**
      * Le génarateur de nombres aléatoires utilisé dans le jeu.
      */
     public static final Random RANDOM = new Random();
@@ -55,7 +63,15 @@ public final class PacmanGame {
     /**
      * La vitesse de déplacement du joueur (en pixels/s).
      */
-    public static final int DEFAULT_SPEED = 150;
+    public static int DEFAULT_SPEED = 150;
+
+    /**
+     * Le score de base pour manger le premier fantôme.
+     */
+    public static final int BASE_GHOST_SCORE = 200;
+
+    // le multiplicateur de la vitesse
+    public double multiplicateur = 1;
 
     /**
      * La largeur de la carte du jeu (en pixels).
@@ -77,16 +93,37 @@ public final class PacmanGame {
      */
     private GameMap gameMap;
 
+
     /*
      * Le générateur de map
      */
     private GeneratorMapInterface generatorMap;
 
     /**
+     * La Fabrique Abstraite utilisée pour créer les éléments du niveau.
+     */
+    private LevelFactoryGenerator levelFactory;
+
+    /**
      * Le personnage du joueur.
      */
-    // TODO Adaptez le type de cet attribut pour correspondre à votre implémentation.
     private Pacman player;
+
+    /**
+     * La position en x du spawn initial du joueur.
+     */
+    private int spawnX;
+
+    /**
+     * La position en y du spawn initial du joueur.
+     */
+    private int spawnY;
+
+
+    /**
+     * Compteur des fantômes mangés depuis la dernière Méga-Gomme (utilisé pour le score).
+     */
+    private int ghostMultiplier = 0;
 
     /**
      * Le nombre de fantômes initialement dans le jeu.
@@ -127,11 +164,42 @@ public final class PacmanGame {
      *        {@link Sprite} du jeu.
      * @param nbGhosts Le nombre de fantômes dans le jeu.
      */
-    public PacmanGame(int gameWidth, int gameHeight, ISpriteStore spriteStore, int nbGhosts) {
+    private PacmanGame(int gameWidth, int gameHeight, ISpriteStore spriteStore, int nbGhosts) {
         this.width = gameWidth;
         this.height = gameHeight;
         this.spriteStore = spriteStore;
         this.nbGhosts = nbGhosts;
+    }
+
+    /**
+     * Initialise l'instance unique du jeu. 
+     * Cette méthode doit être appelée une seule fois au début de l'application.
+     *
+     * @param gameWidth La largeur de la carte du jeu.
+     * @param gameHeight La hauteur de la carte du jeu.
+     * @param spriteStore L'instance de {@link ISpriteStore}.
+     * @param nbGhosts Le nombre de fantômes.
+     * @return L'instance créée.
+     */
+    public static synchronized PacmanGame initialize(int gameWidth, int gameHeight, ISpriteStore spriteStore, int nbGhosts) {
+        if (instance == null) {
+            instance = new PacmanGame(gameWidth, gameHeight, spriteStore, nbGhosts);
+        }
+        return instance;
+    }
+
+    /**
+     * Récupère l'instance unique du jeu.
+     * Lève une exception si le jeu n'a pas été initialisé via initialize().
+     *
+     * @return L'instance unique de PacmanGame.
+     * @throws IllegalStateException Si le jeu n'est pas initialisé.
+     */
+    public static PacmanGame getInstance() {
+        if (instance == null) {
+            throw new IllegalStateException("PacmanGame n'a pas été initialisé ! Appelez initialize() d'abord.");
+        }
+        return instance;
     }
 
     /**
@@ -172,11 +240,20 @@ public final class PacmanGame {
         return height;
     }
 
-    /*
-     * permet de définir le génrateur de map 
+    /**
+     * permet de définir le génrateur de map
      */
     public void setGeneratorMap(GeneratorMapInterface generatorMap) {
         this.generatorMap = generatorMap;
+    }
+
+    /**
+     * permet de définir la fabrique de niveau (Abstract Factory).
+     * @param factory La fabrique de niveau à utiliser.
+     */
+    public void setLevelFactory(LevelFactoryGenerator factory) {
+        this.levelFactory = factory;
+        this.generatorMap = factory.createMapGenerator();
     }
 
 
@@ -235,58 +312,39 @@ public final class PacmanGame {
             Fantomes.Couleur.ORANGE
         };
 
-        FantomeStrategy[] strategies = {
-            new BlinkyStrategy(),
-            new ClydeStrategy(), 
-            new PinkyInkyStrategy(),
-            new BlinkyStrategy()
-        };
-
         for (int i = 0; i < nbGhosts; i++) {
             int colorIndex = i % ghostColor.length;
             Sprite ghostSprite = spriteStore.getSprite("ghosts/" + ghostColor[colorIndex] + "/1");
+            FantomeStrategy strategy = levelFactory.createGhostStrategy(i);
             Fantomes ghost = new Fantomes(
                     this,
                     0,
                     0,
                     ghostSprite,
                     couleurs[colorIndex],
-                    strategies[colorIndex]  // <-- AJOUT du paramètre strategy
+                    strategy
             );
-            
+
         spawnAnimated(ghost);
     }
 
 
-        //création du sprite pour le pacgum
-        Sprite pacgum = spriteStore.getSprite("pacgum");
-        Sprite megagum = spriteStore.getSprite("megagum");
-
+        BonusGeneratorInterface bonusGenerator = levelFactory.createBonusGenerator();
         // ajout des PACGUM
         List<Cell> emptyCells = gameMap.getEmptyCells();
-        nbGums = emptyCells.size(); // mise à jour du compteur de pacgum
+        nbGums = 0;  // mise à jour du compteur de pacgum
 
-        for (Cell cell : emptyCells) { // Crée un pac-gum pour chaque cellule vide et le positionne
-            int n = RANDOM.nextInt(1,101);
-            if(n >= 99){
-                IAnimated gum = new MegaGum(this, cell.getColumn(),cell.getRow(),megagum);
+        for (Cell cell : emptyCells) { // Crée un item pour chaque cellule vide et le positionne
+            IAnimated item = bonusGenerator.generateItem(this, cell, spriteStore);
+            if (item != null) {
+                item.setX(cell.getColumn() * spriteStore.getSpriteSize());
+                item.setY(cell.getRow() * spriteStore.getSpriteSize());
+                addAnimated(item);
 
-                // Positionne le pacgum dans la cellule correspondante
-                gum.setX(cell.getColumn() * spriteStore.getSpriteSize());
-                gum.setY(cell.getRow() * spriteStore.getSpriteSize());
-
-                // Ajoute le pacgum dans le jeu
-                addAnimated(gum);
-            }
-            else{
-                IAnimated gum = new PacGum(this, cell.getColumn(),cell.getRow(),pacgum);
-
-                // Positionne le pacgum dans la cellule correspondante
-                gum.setX(cell.getColumn() * spriteStore.getSpriteSize());
-                gum.setY(cell.getRow() * spriteStore.getSpriteSize());
-
-                // Ajoute le pacgum dans le jeu
-                addAnimated(gum);
+                // Mettre à jour nbGums pour les conditions de victoire
+                if (item instanceof PacGum || item instanceof MegaGum) {
+                    nbGums++;
+                }
             }
         }
     }
@@ -309,10 +367,20 @@ public final class PacmanGame {
         List<Cell> spawnableCells = gameMap.getEmptyCells();
         if (!spawnableCells.isEmpty()) {
             Cell cell = spawnableCells.get(RANDOM.nextInt(spawnableCells.size()));
-            animated.setX(cell.getColumn() * spriteStore.getSpriteSize());
-            animated.setY(cell.getRow() * spriteStore.getSpriteSize());
+            int x = cell.getColumn() * spriteStore.getSpriteSize();
+            int y = cell.getRow() * spriteStore.getSpriteSize();
+            animated.setX(x);
+            animated.setY(y);
             addMoving(animated);
+            if (animated.self() == player.self()) {
+                this.spawnX = x;
+                this.spawnY = y;
+            }
         }
+    }
+
+    public void setMultiplicateur(double multiplicateur){
+        this.multiplicateur = multiplicateur;
     }
 
     /**
@@ -320,7 +388,7 @@ public final class PacmanGame {
      */
     public void moveUp() {
         stopMoving();
-        player.setVerticalSpeed(-DEFAULT_SPEED);
+        player.setVerticalSpeed(-DEFAULT_SPEED * multiplicateur);
         player.setRotate(270);
     }
 
@@ -329,7 +397,7 @@ public final class PacmanGame {
      */
     public void moveRight() {
         stopMoving();
-        player.setHorizontalSpeed(DEFAULT_SPEED);
+        player.setHorizontalSpeed(DEFAULT_SPEED * multiplicateur);
         player.setRotate(0);
     }
 
@@ -338,7 +406,7 @@ public final class PacmanGame {
      */
     public void moveDown() {
         stopMoving();
-        player.setVerticalSpeed(DEFAULT_SPEED);
+        player.setVerticalSpeed(DEFAULT_SPEED * multiplicateur);
         player.setRotate(90);
     }
 
@@ -347,7 +415,7 @@ public final class PacmanGame {
      */
     public void moveLeft() {
         stopMoving();
-        player.setHorizontalSpeed(-DEFAULT_SPEED);
+        player.setHorizontalSpeed(-DEFAULT_SPEED * multiplicateur);
         player.setRotate(180);
     }
 
@@ -449,6 +517,12 @@ public final class PacmanGame {
         removeAnimated(gum);
     }
 
+
+    public void bonusEaten(IAnimated gum) {
+        removeAnimated(gum);
+    }
+
+
     /**
      * Indique que le joueur a mangé une méga-gomme.
      *
@@ -457,6 +531,7 @@ public final class PacmanGame {
     public void megaGumEaten(IAnimated gum) {
         nbGums--;
         removeAnimated(gum);
+        this.ghostMultiplier = 0;
 
         for (IAnimated animated : animatedObjects) {
             if (animated instanceof Fantomes) {
@@ -486,5 +561,14 @@ public final class PacmanGame {
         controller.gameOver(message);
     }
 
-    
+    /**
+     * Ajoute le score pour un fantôme mangé et incrémente le multiplicateur.
+     */
+    public void ghostEaten() {
+        int scoreToAdd = BASE_GHOST_SCORE * (1 << ghostMultiplier);
+
+        player.getScore().set(player.getScore().get() + scoreToAdd);
+        ghostMultiplier++;
+    }
+
 }
