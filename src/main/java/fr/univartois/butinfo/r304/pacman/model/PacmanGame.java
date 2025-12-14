@@ -20,10 +20,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import fr.univartois.butinfo.r304.pacman.model.animated.bonus.Apple;
 import fr.univartois.butinfo.r304.pacman.model.animated.bonus.BonusGeneratorInterface;
-import fr.univartois.butinfo.r304.pacman.model.animated.bonus.Cherry;
-import fr.univartois.butinfo.r304.pacman.model.animated.bonus.Orange;
 import fr.univartois.butinfo.r304.pacman.model.animated.ghost.GhostState.VulnerableState;
 import fr.univartois.butinfo.r304.pacman.model.animated.ghost.strategies.*;
 import fr.univartois.butinfo.r304.pacman.model.animated.ghost.Fantomes;
@@ -31,7 +28,9 @@ import fr.univartois.butinfo.r304.pacman.model.animated.gums.MegaGum;
 import fr.univartois.butinfo.r304.pacman.model.animated.gums.PacGum;
 import fr.univartois.butinfo.r304.pacman.model.animated.pacman.Pacman;
 import fr.univartois.butinfo.r304.pacman.model.animated.pacman.PacmanDecorator;
+import fr.univartois.butinfo.r304.pacman.model.levels.HardLevelFactory;
 import fr.univartois.butinfo.r304.pacman.model.levels.LevelFactoryGenerator;
+import fr.univartois.butinfo.r304.pacman.model.levels.MediumLevelFactory;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
@@ -63,7 +62,7 @@ public final class PacmanGame {
     /**
      * La vitesse de déplacement du joueur (en pixels/s).
      */
-    public static int DEFAULT_SPEED = 150;
+    public static final int DEFAULT_SPEED = 150;
 
     /**
      * Le score de base pour manger le premier fantôme.
@@ -71,7 +70,7 @@ public final class PacmanGame {
     public static final int BASE_GHOST_SCORE = 200;
 
     // le multiplicateur de la vitesse
-    public double multiplicateur = 1;
+    private double multiplicateur = 1;
 
     /**
      * La largeur de la carte du jeu (en pixels).
@@ -134,6 +133,11 @@ public final class PacmanGame {
      * Le nombre de pac-gommes initialement dans le jeu.
      */
     private int nbGums;
+
+    /**
+     * Le niveau actuel du jeu (1 = Facile, 2 = Moyen, 3 = Difficile).
+     */
+    private int currentLevel = 1;
 
     /**
      * La liste des objets mobiles du jeu.
@@ -294,13 +298,19 @@ public final class PacmanGame {
     private void createAnimated() {
         // On commence par enlever tous les éléments mobiles encore présents.
         clearAnimated();
-        Sprite pacmanSprite = spriteStore.getSprite("pacman/half-open" );
+        if (player == null) {
+            Sprite pacmanSprite = spriteStore.getSprite("pacman/half-open" );
 
-        IntegerProperty pointDeVie = new SimpleIntegerProperty();
-        pointDeVie.set(3);
-        IntegerProperty score = new SimpleIntegerProperty();
-        score.set(0);
-        player = new PacmanDecorator(new Pacman(this, 0, 0, pacmanSprite, pointDeVie, score));
+            IntegerProperty pointDeVie = new SimpleIntegerProperty(3);
+            pointDeVie.set(3);
+            IntegerProperty score = new SimpleIntegerProperty(0);
+            score.set(0);
+            player = new PacmanDecorator(new Pacman(this, 0, 0, pacmanSprite, pointDeVie, score));
+        }
+        else {
+            player.setDestroyed(false);
+        }
+
         animatedObjects.add(player);
         spawnAnimated(player);
 
@@ -340,12 +350,32 @@ public final class PacmanGame {
                 item.setX(cell.getColumn() * spriteStore.getSpriteSize());
                 item.setY(cell.getRow() * spriteStore.getSpriteSize());
                 addAnimated(item);
-
-                // Mettre à jour nbGums pour les conditions de victoire
-                if (item instanceof PacGum || item instanceof MegaGum) {
-                    nbGums++;
-                }
             }
+        }
+    }
+
+    /**
+     * Incrémente le nombre de gommes à manger pour gagner.
+     * Appelée automatiquement par les constructeurs de PacGum et MegaGum.
+     */
+    public void incrementGumCount() {
+        this.nbGums++;
+    }
+
+    /**
+     * Recentre le joueur sur la grille pour faciliter les virages.
+     * @param axe "x" pour aligner horizontalement (avant un mouvement vertical),
+     * "y" pour aligner verticalement (avant un mouvement horizontal).
+     */
+    private void realignPlayer(String axe) {
+        int cellSize = spriteStore.getSpriteSize();
+
+        if (axe.equals("x")) {
+            int alignedX = (int) Math.round((double) player.getX() / cellSize) * cellSize;
+            player.setX(alignedX);
+        } else {
+            int alignedY = (int) Math.round((double) player.getY() / cellSize) * cellSize;
+            player.setY(alignedY);
         }
     }
 
@@ -353,7 +383,6 @@ public final class PacmanGame {
      * Initialise les statistiques de cette partie.
      */
     private void initStatistics() {
-        // TODO Lier les propriétés du joueur avec celles du contrôleur.
         controller.bindLife(player.getPointDeVie());
         controller.bindScore(player.getScore());
     }
@@ -388,6 +417,7 @@ public final class PacmanGame {
      */
     public void moveUp() {
         stopMoving();
+        realignPlayer("x");
         player.setVerticalSpeed(-DEFAULT_SPEED * multiplicateur);
         player.setRotate(270);
     }
@@ -397,6 +427,7 @@ public final class PacmanGame {
      */
     public void moveRight() {
         stopMoving();
+        realignPlayer("y");
         player.setHorizontalSpeed(DEFAULT_SPEED * multiplicateur);
         player.setRotate(0);
     }
@@ -406,6 +437,7 @@ public final class PacmanGame {
      */
     public void moveDown() {
         stopMoving();
+        realignPlayer("x");
         player.setVerticalSpeed(DEFAULT_SPEED * multiplicateur);
         player.setRotate(90);
     }
@@ -415,6 +447,7 @@ public final class PacmanGame {
      */
     public void moveLeft() {
         stopMoving();
+        realignPlayer("y");
         player.setHorizontalSpeed(-DEFAULT_SPEED * multiplicateur);
         player.setRotate(180);
     }
@@ -492,6 +525,7 @@ public final class PacmanGame {
     public void removeAnimated(IAnimated object) {
         animatedObjects.remove(object);
         movingObjects.remove(object);
+        object.setDestroyed(true);
         object.onDespawn();
         object.onDestruction();
     }
@@ -508,13 +542,49 @@ public final class PacmanGame {
         movingObjects.clear();
     }
 
+    private void nextLevel() {
+        animation.stop();
+        currentLevel++;
+
+        if (currentLevel == 2) {
+            setLevelFactory(new MediumLevelFactory()); //
+            startNextLevel();
+
+        } else if (currentLevel == 3) {
+            setLevelFactory(new HardLevelFactory()); //
+            startNextLevel();
+
+        } else {
+            gameOver("YOU WIN!");
+        }
+    }
+
+    /**
+     * Relance le jeu pour le nouveau niveau en conservant le score du joueur.
+     */
+    private void startNextLevel() {
+        prepare();
+        createAnimated();
+        animation.start();
+    }
+
     /**
      * Indique que le joueur a mangé une pac-gomme.
      *
      * @param gum La pac-gomme qui a été mangée.
      */
     public void pacGumEaten(IAnimated gum) {
+        if (gum.isDestroyed()) {
+            return;
+        }
+
+        nbGums--;
         removeAnimated(gum);
+
+        if(nbGums <= 0) {
+            gameOver("YOU WIN!");
+            nextLevel();
+        }
     }
 
 
@@ -529,18 +599,24 @@ public final class PacmanGame {
      * @param gum La méga-gomme qui a été mangée.
      */
     public void megaGumEaten(IAnimated gum) {
+        if (gum.isDestroyed()) {
+            return;
+        }
+
         nbGums--;
         removeAnimated(gum);
         this.ghostMultiplier = 0;
 
         for (IAnimated animated : animatedObjects) {
-            if (animated instanceof Fantomes) {
-                ((Fantomes) animated).setState(new VulnerableState());
+            if (animated instanceof Fantomes fantome) {
+                fantome.setState(new VulnerableState());
             }
+            animated.becomeVulnerable();
         }
 
         if (nbGums <= 0) {
             gameOver("YOU WIN!");
+            nextLevel();
         }
     }
 

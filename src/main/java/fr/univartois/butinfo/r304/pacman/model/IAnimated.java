@@ -287,4 +287,6 @@ public interface IAnimated {
      */
     IAnimated self();
 
+    void becomeVulnerable();
+
 }

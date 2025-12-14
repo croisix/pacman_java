@@ -367,29 +367,19 @@ PacmanController o-- "1" PacmanGame
 
 ### Jalon n°4 - TP n°6
 
-<<<<<<< README.md
-| Fonctionnalité                                       | Patron de Conception ? | Terminée ? | Auteur(s)  |
-| ---------------------------------------------------- | ---------------------- | ---------- | ---------- |
-| Définition d'un seul `SpriteStore`                   |       Singleton        |      X     | Tom BILLET |
-| Définition d'une seule instance quand c'est possible |       Singleton        |      X     | Tom BILLET |
-| Ajout des bonus (préciser lesquels)                  |                        |            |            |
-| Ajout des bonus multiples                            |                        |            |            |
-| Gestion des différents niveaux                       |                        |            |            |
-=======
 | Fonctionnalité                                       | Patron de Conception ? | Terminée ? | Auteur(s)    |
 | ---------------------------------------------------- | ---------------------- | ---------- | ------------ |
-| Définition d'un seul `SpriteStore`                   |   Singleton            |     X      | Tom BILLET   |
-| Définition d'une seule instance quand c'est possible |   Singleton            |     X      | Tom BILLET   |
-| Ajout des bonus (préciser lesquels)                  |                        | X          | FANTASIA Enzo|
-| Ajout des bonus multiples                            |                        | X          | FANTASIA Enzo|
-| Gestion des différents niveaux                       | AbstactFactory         |            | Wissem NACER |
->>>>>>> README.md
+| Définition d'un seul `SpriteStore`                   | Singleton              | X          | Tom BILLET   |
+| Définition d'une seule instance quand c'est possible | Singleton              | X          | Tom BILLET   |
+| Ajout des bonus (préciser lesquels)                  |                        |            |              |
+| Ajout des bonus multiples                            |                        |            |              |
+| Gestion des différents niveaux                       | AbstractFactory        | X          | Wissem NACER |
 
 ### Jalon n°5 - TP n°7
 
-| Fonctionnalité                         | Patron de Conception ? | Terminée ? | Auteur(s) |
-| -------------------------------------- | ---------------------- | ---------- | --------- |
-| Correction des avertissements          |                        |            |           |
-| Correction des défauts sur _SonarQube_ |                        |            |           |
-| Rangement des classes en paquetages    |                        |            |           |
-| Modularisation du projet               |                        |            |           |
+| Fonctionnalité                         | Patron de Conception ? | Terminée ? | Auteur(s)                |
+| -------------------------------------- | ---------------------- | ---------- | ------------------------ |
+| Correction des avertissements          |                        | X          | Tom BILLET               |
+| Correction des défauts sur _SonarQube_ |                        | X          | Tom BILLET               |
+| Rangement des classes en paquetages    |                        | X          | Toute l'équipe           |
+| Modularisation du projet               |                        | X          | Toute l'équipe           |

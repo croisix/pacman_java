@@ -6,7 +6,6 @@ import fr.univartois.butinfo.r304.pacman.model.animated.ghost.strategies.BlinkyS
 import fr.univartois.butinfo.r304.pacman.model.animated.ghost.strategies.ClydeStrategy;
 import fr.univartois.butinfo.r304.pacman.model.animated.ghost.strategies.FantomeStrategy;
 import fr.univartois.butinfo.r304.pacman.model.animated.ghost.strategies.PinkyInkyStrategy;
-import fr.univartois.butinfo.r304.pacman.model.map.GeneratorMap;
 import fr.univartois.butinfo.r304.pacman.model.map.GeneratorMapInterface;
 import fr.univartois.butinfo.r304.pacman.model.map.GeneratorWallMap;
 import fr.univartois.butinfo.r304.pacman.model.map.GeneratorWallMapDecorator;

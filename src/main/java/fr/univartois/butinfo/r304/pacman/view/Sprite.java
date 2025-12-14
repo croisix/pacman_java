@@ -67,6 +67,32 @@ public abstract class Sprite {
         return (int) imageProperty.getValue().getHeight();
     }
 
+    public void setWidth(int width) {
+        Image current = imageProperty.getValue();
+        if (current != null) {
+            Image resized = new Image(current.getUrl(), width, current.getHeight(), true, false);
+            imageProperty = new ObjectBinding<>() {
+                @Override
+                protected Image computeValue() {
+                    return resized;
+                }
+            };
+        }
+    }
+
+    public void setHeight(int height) {
+        Image current = imageProperty.getValue();
+        if (current != null) {
+            Image resized = new Image(current.getUrl(), current.getWidth(), height, true, false);
+            imageProperty = new ObjectBinding<>() {
+                @Override
+                protected Image computeValue() {
+                    return resized;
+                }
+            };
+        }
+    }
+
     /**
      * Donne la propriété contenant l'image (ou l'image courante, dans le cas d'une
      * animation) de ce Sprite.

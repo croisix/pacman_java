@@ -9,6 +9,7 @@ public class MegaGum extends AbstractAnimated{
 
     public MegaGum(PacmanGame game, double xPosition, double yPosition, Sprite sprite) {
         super(game, xPosition, yPosition, sprite);
+        game.incrementGumCount();
     }
 
     @Override

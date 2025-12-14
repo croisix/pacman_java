@@ -4,8 +4,6 @@ public class InvulnerableState implements PacmanStateInterface {
     
     private long remainingTime;
     private final PacmanDecorator pacman;
-    private long startTime;
-    private static final long ANIMATION_SPEED = 150;
     
 
     public InvulnerableState(PacmanDecorator pacman, long durationMs) {
@@ -14,8 +12,10 @@ public class InvulnerableState implements PacmanStateInterface {
         pacman.setInvulnerableAppearance();
     }
     
+
     @Override
     public void onDamage() {
+        /* does nothing because pacman is invulnerable */
     }
     
     @Override

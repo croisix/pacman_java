@@ -23,7 +23,6 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 
 import javafx.collections.FXCollections;
-import javafx.css.SimpleStyleableStringProperty;
 import javafx.scene.image.Image;
 
 /**

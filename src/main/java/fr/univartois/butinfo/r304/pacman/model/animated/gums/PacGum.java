@@ -10,6 +10,7 @@ public class PacGum extends AbstractAnimated {
 
 	public PacGum(PacmanGame game, double xPosition, double yPosition, Sprite sprite) {
 		super(game, xPosition, yPosition, sprite);
+		game.incrementGumCount();
 	}
 
 	@Override

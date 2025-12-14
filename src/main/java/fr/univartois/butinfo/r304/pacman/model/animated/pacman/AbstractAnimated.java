@@ -565,4 +565,8 @@ public abstract class AbstractAnimated implements IAnimated {
         return this.game;
     }
 
+    @Override
+    public void becomeVulnerable() {
+    }
+
 }

@@ -13,8 +13,6 @@ public class MediumBonusGenerator implements BonusGeneratorInterface {
 
     @Override
     public IAnimated generateItem(PacmanGame game, Cell cell, ISpriteStore spriteStore) {
-        int x = cell.getColumn() * spriteStore.getSpriteSize();
-        int y = cell.getRow() * spriteStore.getSpriteSize();
 
         int n = RANDOM.nextInt(1, 140);
         switch (n) {

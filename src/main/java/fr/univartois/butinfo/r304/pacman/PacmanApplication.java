@@ -20,13 +20,8 @@ import java.io.IOException;
 
 import fr.univartois.butinfo.r304.pacman.controller.PacmanController;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
-import fr.univartois.butinfo.r304.pacman.model.levels.EasyLevelFactory;
-import fr.univartois.butinfo.r304.pacman.model.levels.HardLevelFactory;
 import fr.univartois.butinfo.r304.pacman.model.levels.LevelFactoryGenerator;
 import fr.univartois.butinfo.r304.pacman.model.levels.MediumLevelFactory;
-import fr.univartois.butinfo.r304.pacman.model.map.GeneratorWallMap;
-import fr.univartois.butinfo.r304.pacman.model.map.GeneratorWallMapDecorator;
-import fr.univartois.butinfo.r304.pacman.model.map.GeneratorMapInterface;
 import fr.univartois.butinfo.r304.pacman.view.SpriteStore;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -76,12 +71,9 @@ public final class PacmanApplication extends Application {
         controller.setGame(game);
         game.setController(controller);
 
-        LevelFactoryGenerator levelFactory = new MediumLevelFactory();
+        LevelFactoryGenerator levelFactory = new EasyLevelFactory();
         game.setLevelFactory(levelFactory);
 
-//        GeneratorMapInterface generator = new GeneratorWallMap();
-//        generator = new GeneratorWallMapDecorator(generator); // decorator
-//        game.setGeneratorMap(generator);
         game.prepare();
 
         // On peut maintenant afficher la scène et la fenêtre.

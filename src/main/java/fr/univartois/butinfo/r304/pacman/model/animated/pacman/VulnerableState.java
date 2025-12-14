@@ -15,11 +15,14 @@ public class VulnerableState implements PacmanStateInterface {
     
     @Override
     public void onDamage() {
+        pacman.getPointDeVie().set(pacman.getPointDeVie().get() - 1);
         if (pacman.getPointDeVie().get() <= 0) {
             pacman.game.playerIsDead();
             return;
         }
-        pacman.getPointDeVie().set(pacman.getPointDeVie().get() - 1);
+        pacman.setX(pacman.getOriginalX());
+        pacman.setY(pacman.getOriginalY());
+        pacman.getGame().stopMoving();
         pacman.setState(new InvulnerableState(pacman, 3000));
     }
     

@@ -1,8 +1,5 @@
 package fr.univartois.butinfo.r304.pacman.model.animated.bonus;
 
-import java.util.Timer;
-import java.util.TimerTask;
-
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.model.animated.pacman.Pacman;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;

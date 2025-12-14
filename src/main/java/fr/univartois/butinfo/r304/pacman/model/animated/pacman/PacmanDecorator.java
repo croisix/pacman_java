@@ -10,6 +10,10 @@ public class PacmanDecorator extends Pacman {
     private PacmanStateInterface currentState;
     private Sprite vulnerableSprite;
     private Sprite invulnerableSprite;
+    private double originalX;
+    private double originalY;
+    private boolean spawnRecorded = false;
+
 
     public PacmanDecorator(Pacman pacman) {
         super(pacman.game, pacman.getX(), pacman.getY(),
@@ -36,6 +40,15 @@ public class PacmanDecorator extends Pacman {
         setSprite(vulnerableSprite);
     }
 
+    @Override
+    public void onSpawn() {
+        super.onSpawn();
+        if (!spawnRecorded) {
+            originalX = getX();
+            originalY = getY();
+            spawnRecorded = true;
+        }
+    }
 
     @Override
     public void takeDamage() {
@@ -44,11 +57,14 @@ public class PacmanDecorator extends Pacman {
 
     @Override
     public void onCollisionWithPacGum(IAnimated other) {
-        super.onCollisionWithPacGum(other);
-
-        if (other instanceof MegaGum) {
+        if (other instanceof MegaGum && !other.isDestroyed()) {
+            other.setDestroyed(true);
             this.setState(new SuperState(this));
-            game.megaGumEaten((MegaGum) other);
+            game.megaGumEaten(other);
+        }
+        else {
+            super.onCollisionWithPacGum(other);
+
         }
     }
     
@@ -57,4 +73,14 @@ public class PacmanDecorator extends Pacman {
         currentState.update(delta);
         return super.onStep(delta);
     }
+
+    public double getOriginalX() {
+        return originalX;
+    }
+
+
+    public double getOriginalY() {
+        return originalY;
+    }
+
 }
